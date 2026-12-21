@@ -28,6 +28,14 @@ on:
         type: string
         required: false
         default: 30s
+      healthcheck_max_attempts:
+        description: "Healthcheck attempts before failing the deploy. Empty means 3."
+        type: string
+        required: false
+      healthcheck_retry_delay:
+        description: "Delay between healthcheck attempts, e.g. 30s. Empty means 30s."
+        type: string
+        required: false
     secrets:
       AZURE_CLIENT_ID:
         required: true
@@ -161,8 +169,8 @@ jobs:
         with:
           url: ${{ steps.webapps-deploy.outputs.webapp-url }}${{ inputs.healthcheck_path }}
           follow-redirect: true
-          max-attempts: 3
-          retry-delay: 30s
+          max-attempts: ${{ inputs.healthcheck_max_attempts || 3 }}
+          retry-delay: ${{ inputs.healthcheck_retry_delay || '30s' }}
           retry-all: true
 
       - name: Swap slots
